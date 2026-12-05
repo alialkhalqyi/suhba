@@ -1,0 +1,8 @@
+create extension if not exists pgcrypto;
+create table if not exists public.profiles(id uuid primary key references auth.users(id) on delete cascade,username text unique,display_name text not null default 'مستخدم صَحبة',avatar_url text,bio text,created_at timestamptz not null default now());
+create table if not exists public.communities(id uuid primary key default gen_random_uuid(),name text not null,description text not null default '',created_by uuid not null references public.profiles(id) on delete cascade,created_at timestamptz not null default now());
+create table if not exists public.rooms(id uuid primary key default gen_random_uuid(),title text not null,description text not null default '',visibility text not null check(visibility in('public','private')),category text not null default 'general',community_id uuid references public.communities(id) on delete set null,host_id uuid not null references public.profiles(id) on delete cascade,status text not null default 'scheduled' check(status in('scheduled','live','ended')),created_at timestamptz not null default now(),ended_at timestamptz);
+create table if not exists public.room_members(room_id uuid not null references public.rooms(id) on delete cascade,user_id uuid not null references public.profiles(id) on delete cascade,role text not null default 'listener' check(role in('host','moderator','speaker','listener')),joined_at timestamptz not null default now(),primary key(room_id,user_id));
+create index if not exists rooms_status_created_idx on public.rooms(status,created_at desc);
+create index if not exists room_members_user_idx on public.room_members(user_id);
+-- تنبيه: لا تفتح الجداول للعامة قبل إضافة سياسات RLS واختبارها في المرحلة الثانية.
