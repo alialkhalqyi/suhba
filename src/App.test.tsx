@@ -1,0 +1,1 @@
+import {describe,it,expect} from "vitest";import {render,screen} from "@testing-library/react";import App from "./App";describe("صَحبة",()=>{it("يعرض اسم التطبيق وقسم الغرف",()=>{render(<App/>);expect(screen.getByText("غرف تستحق الاستماع")).toBeInTheDocument();});});
